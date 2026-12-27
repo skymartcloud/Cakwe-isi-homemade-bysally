@@ -402,7 +402,7 @@
         <h3>Pilih Metode Pembayaran</h3>
 
         <div id="pay-draft-info" style="display:none; font-size:12px; background:#fff6ec; padding:8px 12px; border-radius:8px; margin-bottom:10px; color:var(--muted);">
-          Kode pesanan sementara: <b id="draft-code-text" style="color:var(--primary);"></b> (Status: <b>waiting_for_payment</b>)
+          Kode pesanan sementara: <b id="draft-code-text" style="color:var(--primary);"></b> (Status: <b>WAITING_FOR PAYMENT</b>)
         </div>
 
         <!-- DANA -->
@@ -613,7 +613,7 @@
           success: true,
           fallbackForm: true,
           kodePesanan: (payload.order && payload.order.kodePesanan) || draftOrderCode || '',
-          statusOrderan: payload.action === 'createDraftOrder' ? 'waiting_for_payment' : 'waiting_for_confirmation'
+          statusOrderan: payload.action === 'createDraftOrder' ? 'WAITING_FOR_PAYMENT' : 'WAITING_FOR_CONFIRMATION'
         });
       }, 1800);
     });
@@ -1041,7 +1041,7 @@
           <b>Alamat:</b> ${alamat}<br>
           <b>Pesanan:</b> ${itemSummary}<br>
           <b>Metode Bayar:</b> ${metodeLabel}<br>
-          <b>Status:</b> <span class="status-badge">${res.statusOrderan || 'waiting_for_confirmation'}</span><br>
+          <b>Status:</b> <span class="status-badge">${res.statusOrderan || 'WAITING_FOR_CONFIRMATION'}</span><br>
           <b>Total:</b> <span style="color:var(--primary); font-weight:700;">${formatRp(total)}</span>
         `;
         goToScreen('screen-success');
@@ -1071,7 +1071,7 @@
       }
       lastSearchResults = res.results;
       box.innerHTML = res.results.map((o, idx) => {
-        const isWaiting = String(o.statusOrderan || '').toLowerCase() === 'waiting_for_payment';
+        const isWaiting = String(o.statusOrderan || '').toLowerCase() === 'WAITING_FOR_PAYMENT';
         const resumeBtn = isWaiting
           ? `<button class="btn btn-primary" style="margin-top:10px; padding:10px 14px;" onclick="resumePayment(${idx})">Selesaikan Pembayaran</button>`
           : '';

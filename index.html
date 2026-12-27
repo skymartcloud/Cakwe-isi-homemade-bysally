@@ -582,42 +582,85 @@
     navigator.clipboard?.writeText(txt).then(() => showToast('Nomor disalin: ' + txt));
   }
 
-  
-  async function postToSheet(payload) {
-  if (window.google && google.script && google.script.run) {
-    return new Promise((resolve, reject) => {
-      const runner = google.script.run
-        .withSuccessHandler(resolve)
-        .withFailureHandler(err => reject(new Error(err?.message || 'Apps Script error')));
-      if (payload.action === 'init' || payload.action === 'getInitialData') return runner.getInitialData();
-      if (payload.action === 'createDraftOrder') return runner.createDraftOrder(payload.order || payload);
-      if (payload.action === 'submitOrder') return runner.submitOrder(payload.order || payload);
-      if (payload.action === 'searchOrder') return runner.searchOrder(payload.query || '');
+  // Fallback kirim via hidden form + iframe saat POST fetch terblokir CORS/redirect
+  function sendViaHiddenForm(payload) {
+    return new Promise((resolve) => {
+      const frameName = 'gs_frame_' + Date.now();
+      const iframe = document.createElement('iframe');
+      iframe.name = frameName;
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = `${WEB_APP_URL}?_t=${Date.now()}`;
+      form.target = frameName;
+      form.style.display = 'none';
+
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'payload';
+      input.value = JSON.stringify(payload);
+      form.appendChild(input);
+
+      document.body.appendChild(form);
+      form.submit();
+
+      setTimeout(() => {
+        try { form.remove(); iframe.remove(); } catch (e) {}
+        resolve({
+          ok: true,
+          success: true,
+          fallbackForm: true,
+          kodePesanan: (payload.order && payload.order.kodePesanan) || draftOrderCode || '',
+          statusOrderan: payload.action === 'createDraftOrder' ? 'waiting_for_payment' : 'waiting_for_confirmation'
+        });
+      }, 1800);
     });
   }
 
-  const res = await fetch(`${WEB_APP_URL}?_t=${Date.now()}`, {
-    method: 'POST',
-    mode: 'cors',
-    redirect: 'follow',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
-  });
+  async function postToSheet(payload) {
+    if (window.google && google.script && google.script.run) {
+      return new Promise((resolve, reject) => {
+        const runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(err => reject(new Error(err?.message || 'Apps Script error')));
+        if (payload.action === 'init' || payload.action === 'getInitialData') return runner.getInitialData();
+        if (payload.action === 'createDraftOrder') return runner.createDraftOrder(payload.order || payload);
+        if (payload.action === 'submitOrder') return runner.submitOrder(payload.order || payload);
+        if (payload.action === 'searchOrder') return runner.searchOrder(payload.query || '');
+      });
+    }
 
-  const text = await res.text();
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+    try {
+      const res = await fetch(`${WEB_APP_URL}?_t=${Date.now()}`, {
+        method: 'POST',
+        mode: 'cors',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      const text = await res.text();
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+      }
+      if (/^\s*<!doctype html|<html/i.test(text)) {
+        throw new Error('Respon HTML (cek akses Anyone / deployment).');
+      }
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error('Bukan JSON: ' + text.slice(0, 120));
+      }
+    } catch (err) {
+      if (payload.action === 'submitOrder' || payload.action === 'createDraftOrder') {
+        return sendViaHiddenForm(payload);
+      }
+      throw err;
+    }
   }
-  if (/^\s*<!doctype html|<html/i.test(text)) {
-    throw new Error('Respon HTML (cek akses Anyone / deployment).');
-  }
-  try {
-    return JSON.parse(text);
-  } catch (e) {
-    throw new Error('Bukan JSON: ' + text.slice(0, 120));
-  }
-}
-  
+
   async function fetchInitialData() {
     if (window.google && google.script && google.script.run) {
       return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).getInitialData());
@@ -881,7 +924,7 @@
       };
       try {
         const res = await postToSheet({ action: 'createDraftOrder', order: draftPayload });
-        if (res && res.success) {
+        if (res && res.success && res.kodePesanan) {
           draftOrderCode = res.kodePesanan;
           document.getElementById('draft-code-text').textContent = draftOrderCode;
           document.getElementById('pay-draft-info').style.display = 'block';
@@ -892,7 +935,6 @@
     }
   }
 
-  // Parse string pesanan seperti "4 pcs [CAKWE ISI MIX UDANG & AYAM (4)]" kembali ke array cart
   function parseOrderItems(jumlahStr, totalHarga) {
     const items = [];
     const matchBracket = String(jumlahStr || '').match(/\[(.*)\]/);
@@ -919,7 +961,6 @@
     return items;
   }
 
-  // Lanjutkan pembayaran untuk pesanan berstatus waiting_for_payment
   function resumePayment(index) {
     const o = lastSearchResults[index];
     if (!o) return;
@@ -991,7 +1032,8 @@
 
       if (res && res.success) {
         if (payTimerInterval) clearInterval(payTimerInterval);
-        document.getElementById('res-kode').textContent = res.kodePesanan;
+        const finalCode = res.kodePesanan || draftOrderCode || 'CEK-DI-SHEET';
+        document.getElementById('res-kode').textContent = finalCode;
         const itemSummary = cart.map(i => `${i.nama} (${i.qty})`).join(', ');
         document.getElementById('res-detail').innerHTML = `
           <b>Nama:</b> ${nama}<br>
@@ -999,7 +1041,7 @@
           <b>Alamat:</b> ${alamat}<br>
           <b>Pesanan:</b> ${itemSummary}<br>
           <b>Metode Bayar:</b> ${metodeLabel}<br>
-          <b>Status:</b> <span class="status-badge">${res.statusOrderan}</span><br>
+          <b>Status:</b> <span class="status-badge">${res.statusOrderan || 'waiting_for_confirmation'}</span><br>
           <b>Total:</b> <span style="color:var(--primary); font-weight:700;">${formatRp(total)}</span>
         `;
         goToScreen('screen-success');

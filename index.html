@@ -17,7 +17,7 @@
       --border: #eedfd0;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
 
     /* Container responsif: HP penuh, PC melebar rapi */
@@ -573,7 +573,7 @@
             <div class="form-group">
               <label>Tanggal Pick Up</label>
               <input type="date" id="pickup-date" class="form-control">
-              <div class="hint-text" id="pickup-max-hint">Maksimal 2 hari setelah tanggal PO berakhir.</div>
+              <div class="hint-text" id="pickup-max-hint">Maksimal 2 hari setelah tanggal pick up PO.</div>
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Nama Pengambil</label>
@@ -707,12 +707,17 @@
     return `${y}-${m}-${d}`;
   }
 
-  function getMaxPickupDate() {
-    if (!poInfo || !poInfo.akhir) return null;
-    const endDate = new Date(poInfo.akhir);
-    if (isNaN(endDate.getTime())) return null;
-    const maxDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate() + 2);
-    return maxDate;
+  function getPickupDateRange() {
+    if (!poInfo) return null;
+    const baseStr = poInfo.pickUp || poInfo.akhir;
+    if (!baseStr) return null;
+
+    const baseDate = new Date(baseStr);
+    if (isNaN(baseDate.getTime())) return null;
+
+    const minDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+    const maxDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + 2);
+    return { minDate, maxDate };
   }
 
   function applyPickupDateConstraint() {
@@ -720,18 +725,22 @@
     const hint = document.getElementById('pickup-max-hint');
     if (!input) return;
 
-    const todayStr = toInputDateLocal(new Date());
-    input.min = todayStr;
-
-    const maxDate = getMaxPickupDate();
-    if (maxDate) {
-      const maxStr = toInputDateLocal(maxDate);
+    const range = getPickupDateRange();
+    if (range) {
+      const minStr = toInputDateLocal(range.minDate);
+      const maxStr = toInputDateLocal(range.maxDate);
+      input.min = minStr;
       input.max = maxStr;
-      const formatted = maxDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-      if (hint) hint.textContent = `Maksimal pilih tanggal: ${formatted} (2 hari setelah PO berakhir).`;
+
+      const minLabel = range.minDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      const maxLabel = range.maxDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      if (hint) {
+        hint.textContent = `Tanggal pick up yang tersedia: ${minLabel} s/d ${maxLabel} (maksimal 2 hari setelah tanggal pick up PO).`;
+      }
     } else {
+      input.min = toInputDateLocal(new Date());
       input.removeAttribute('max');
-      if (hint) hint.textContent = 'Maksimal 2 hari setelah tanggal PO berakhir.';
+      if (hint) hint.textContent = 'Maksimal 2 hari setelah tanggal pick up PO.';
     }
   }
 
@@ -891,7 +900,10 @@
     const start = new Date(po.mulai);
     const end = new Date(po.akhir);
     const opts = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-    datesEl.innerHTML = `Mulai: <b>${start.toLocaleDateString('id-ID', opts)}</b><br>Berakhir: <b>${end.toLocaleDateString('id-ID', opts)}</b>`;
+    const pickUpHtml = po.pickUp
+      ? `<br>Pick Up / Delivery mulai: <b>${new Date(po.pickUp).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</b>`
+      : '';
+    datesEl.innerHTML = `Mulai: <b>${start.toLocaleDateString('id-ID', opts)}</b><br>Berakhir: <b>${end.toLocaleDateString('id-ID', opts)}</b>${pickUpHtml}`;
 
     if (countdownInterval) clearInterval(countdownInterval);
     function updateTimer() {
@@ -1193,13 +1205,13 @@
       pickupName = document.getElementById('pickup-name').value.trim();
       if (!pickupDate || !pickupName) return showToast('Isi Tanggal Pick Up dan Nama Pengambil!');
 
-      const maxDate = getMaxPickupDate();
-      if (maxDate) {
+      const range = getPickupDateRange();
+      if (range) {
         const picked = new Date(pickupDate + 'T00:00:00');
-        const maxOnly = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate());
-        if (picked > maxOnly) {
-          const maxLabel = maxOnly.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-          return showToast(`Tanggal Pick Up maksimal ${maxLabel} (2 hari setelah PO berakhir)`);
+        if (picked < range.minDate || picked > range.maxDate) {
+          const minLabel = range.minDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+          const maxLabel = range.maxDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+          return showToast(`Tanggal Pick Up harus antara ${minLabel} s/d ${maxLabel}`);
         }
       }
       metodeLabel = 'Pick Up';

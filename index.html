@@ -582,34 +582,42 @@
     navigator.clipboard?.writeText(txt).then(() => showToast('Nomor disalin: ' + txt));
   }
 
-  // Helper komunikasi: otomatis pakai google.script.run jika di dalam Web App Apps Script
+  
   async function postToSheet(payload) {
-    if (window.google && google.script && google.script.run) {
-      return new Promise((resolve, reject) => {
-        const runner = google.script.run
-          .withSuccessHandler(resolve)
-          .withFailureHandler(err => reject(new Error(err?.message || 'Apps Script error')));
-        if (payload.action === 'init' || payload.action === 'getInitialData') return runner.getInitialData();
-        if (payload.action === 'createDraftOrder') return runner.createDraftOrder(payload.order || payload);
-        if (payload.action === 'submitOrder') return runner.submitOrder(payload.order || payload);
-        if (payload.action === 'searchOrder') return runner.searchOrder(payload.query || '');
-      });
-    }
-
-    const res = await fetch(`${WEB_APP_URL}?_t=${Date.now()}`, {
-      method: 'POST',
-      mode: 'cors',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
+  if (window.google && google.script && google.script.run) {
+    return new Promise((resolve, reject) => {
+      const runner = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(err => reject(new Error(err?.message || 'Apps Script error')));
+      if (payload.action === 'init' || payload.action === 'getInitialData') return runner.getInitialData();
+      if (payload.action === 'createDraftOrder') return runner.createDraftOrder(payload.order || payload);
+      if (payload.action === 'submitOrder') return runner.submitOrder(payload.order || payload);
+      if (payload.action === 'searchOrder') return runner.searchOrder(payload.query || '');
     });
-    const text = await res.text();
-    if (/^\s*<!doctype html|<html/i.test(text)) {
-      throw new Error('Akses Web App masih dibatasi (set Who has access ke Anyone).');
-    }
-    return JSON.parse(text);
   }
 
+  const res = await fetch(`${WEB_APP_URL}?_t=${Date.now()}`, {
+    method: 'POST',
+    mode: 'cors',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+  }
+  if (/^\s*<!doctype html|<html/i.test(text)) {
+    throw new Error('Respon HTML (cek akses Anyone / deployment).');
+  }
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error('Bukan JSON: ' + text.slice(0, 120));
+  }
+}
+  
   async function fetchInitialData() {
     if (window.google && google.script && google.script.run) {
       return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).getInitialData());

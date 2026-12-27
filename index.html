@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cakwe isi Homemade by Sally</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js" defer></script>
   <style>
     :root {
       --primary: #d9532f;
@@ -185,6 +186,7 @@
       border-radius: 10px; font-size: 13px; outline: none; background: #fff;
     }
     .form-control:focus { border-color: var(--primary); }
+    .hint-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .item-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -228,20 +230,118 @@
       margin-top: 8px; border: 1px solid var(--border); display: none;
     }
 
-    /* Receipt */
+    /* Receipt Modern */
     .receipt-box {
-      background: #fff; border: 2px dashed var(--primary);
-      border-radius: 16px; padding: 20px 18px; text-align: center;
-      max-width: 440px; width: 100%; margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      box-shadow: 0 14px 36px rgba(45, 36, 30, 0.08);
+    }
+    .receipt-top {
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1.5px dashed var(--border);
+    }
+    .receipt-badge-icon {
+      width: 52px; height: 52px; border-radius: 16px;
+      background: #e9f8ef; color: #198754;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 26px; font-weight: 700; margin-bottom: 10px;
     }
     .order-code {
       display: inline-block; background: #fff1e6; color: var(--primary);
-      font-size: 24px; font-weight: 700; padding: 8px 20px;
-      border-radius: 10px; margin: 10px 0; letter-spacing: 1px;
+      font-size: 24px; font-weight: 700; padding: 8px 22px;
+      border-radius: 12px; margin: 10px 0 4px; letter-spacing: 1.5px;
+      border: 1px solid #f7cfb8;
     }
-    .receipt-detail {
-      text-align: left; font-size: 13px; margin-top: 12px;
-      border-top: 1px solid var(--border); padding-top: 10px; line-height: 1.7;
+    .qr-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .qr-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-caption { font-size: 11px; color: var(--muted); }
+
+    .receipt-section {
+      padding: 14px 0;
+      border-bottom: 1px dashed var(--border);
+      text-align: left;
+    }
+    .receipt-section:last-of-type { border-bottom: none; }
+    .receipt-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 6px 10px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .info-label { color: var(--muted); font-weight: 500; }
+    .info-val { color: var(--text); font-weight: 600; word-break: break-word; }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .items-table th {
+      text-align: left;
+      color: var(--muted);
+      font-weight: 600;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .items-table th:last-child, .items-table td:last-child { text-align: right; }
+    .items-table td {
+      padding: 7px 0;
+      border-bottom: 1px dashed #f2e6da;
+      vertical-align: top;
+    }
+    .items-table tr:last-child td { border-bottom: none; }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1.5px solid var(--border);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .proof-thumb-box {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: #fffaf5;
+    }
+    .proof-thumb-box img {
+      max-width: 100%;
+      max-height: 170px;
+      border-radius: 8px;
+      display: block;
+      margin-top: 6px;
     }
 
     /* Modal Pilih PCS */
@@ -265,7 +365,7 @@
 
     /* Search Result */
     .status-badge {
-      display: inline-block; padding: 2px 8px; border-radius: 20px;
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
       font-size: 11px; font-weight: 600; background: #fff1e6; color: var(--primary);
     }
 
@@ -402,7 +502,7 @@
         <h3>Pilih Metode Pembayaran</h3>
 
         <div id="pay-draft-info" style="display:none; font-size:12px; background:#fff6ec; padding:8px 12px; border-radius:8px; margin-bottom:10px; color:var(--muted);">
-          Kode pesanan sementara: <b id="draft-code-text" style="color:var(--primary);"></b> (Status: <b>WAITING_FOR PAYMENT</b>)
+          Kode pesanan sementara: <b id="draft-code-text" style="color:var(--primary);"></b> (Status: <b>waiting_for_payment</b>)
         </div>
 
         <!-- DANA -->
@@ -473,6 +573,7 @@
             <div class="form-group">
               <label>Tanggal Pick Up</label>
               <input type="date" id="pickup-date" class="form-control">
+              <div class="hint-text" id="pickup-max-hint">Maksimal 2 hari setelah tanggal PO berakhir.</div>
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Nama Pengambil</label>
@@ -492,10 +593,17 @@
   <!-- 6. RINCIAN PESANAN -->
   <section id="screen-success" class="screen" style="justify-content:center;">
     <div class="receipt-box">
-      <div style="font-size:36px;">✅</div>
-      <h3 style="margin-top:6px;">Pesanan Berhasil!</h3>
-      <p style="font-size:12px; color:var(--muted);">Simpan / screenshot kode pesanan ini:</p>
-      <div class="order-code" id="res-kode">CKS1618</div>
+      <div class="receipt-top">
+        <div class="receipt-badge-icon">✓</div>
+        <h3 style="font-size:19px;">Pesanan Berhasil!</h3>
+        <p style="font-size:12px; color:var(--muted); margin-top:2px;">Simpan / screenshot kode atau QR code ini:</p>
+        <div class="order-code" id="res-kode">CKS1618</div>
+        <div class="qr-wrap">
+          <div class="qr-box" id="res-qr-box"></div>
+          <div class="qr-caption">Scan QR untuk cek kode pesanan</div>
+        </div>
+      </div>
+
       <div class="receipt-detail" id="res-detail"></div>
       <button class="btn btn-primary" style="margin-top:16px;" onclick="resetApp()">Pesan Lagi</button>
     </div>
@@ -554,10 +662,12 @@
   };
 
   let menuData = [];
+  let poInfo = null;
   let cart = [];
   let selectedPayment = '';
   let draftOrderCode = '';
   let proofFileName = '';
+  let proofDataUrl = '';
   let payTimerInterval = null;
   let paySecondsLeft = 600;
   let countdownInterval = null;
@@ -570,16 +680,80 @@
 
   const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
 
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.display = 'block';
     clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+    window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
   }
 
   function copyText(txt) {
     navigator.clipboard?.writeText(txt).then(() => showToast('Nomor disalin: ' + txt));
+  }
+
+  function toInputDateLocal(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getMaxPickupDate() {
+    if (!poInfo || !poInfo.akhir) return null;
+    const endDate = new Date(poInfo.akhir);
+    if (isNaN(endDate.getTime())) return null;
+    const maxDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate() + 2);
+    return maxDate;
+  }
+
+  function applyPickupDateConstraint() {
+    const input = document.getElementById('pickup-date');
+    const hint = document.getElementById('pickup-max-hint');
+    if (!input) return;
+
+    const todayStr = toInputDateLocal(new Date());
+    input.min = todayStr;
+
+    const maxDate = getMaxPickupDate();
+    if (maxDate) {
+      const maxStr = toInputDateLocal(maxDate);
+      input.max = maxStr;
+      const formatted = maxDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      if (hint) hint.textContent = `Maksimal pilih tanggal: ${formatted} (2 hari setelah PO berakhir).`;
+    } else {
+      input.removeAttribute('max');
+      if (hint) hint.textContent = 'Maksimal 2 hari setelah tanggal PO berakhir.';
+    }
+  }
+
+  function renderOrderQRCode(kodePesanan) {
+    const box = document.getElementById('res-qr-box');
+    if (!box) return;
+    box.innerHTML = '';
+
+    const text = String(kodePesanan || '').trim();
+    if (!text) return;
+
+    if (window.QRCode && typeof window.QRCode.toCanvas === 'function') {
+      const canvas = document.createElement('canvas');
+      box.appendChild(canvas);
+      window.QRCode.toCanvas(canvas, text, { width: 148, margin: 1 }, (err) => {
+        if (err) {
+          box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=148x148&data=${encodeURIComponent(text)}" alt="QR ${escapeHtml(text)}" width="148" height="148">`;
+        }
+      });
+    } else {
+      box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=148x148&data=${encodeURIComponent(text)}" alt="QR ${escapeHtml(text)}" width="148" height="148">`;
+    }
   }
 
   // Fallback kirim via hidden form + iframe saat POST fetch terblokir CORS/redirect
@@ -687,18 +861,21 @@
     const bar = document.getElementById('floating-cart-bar');
     if (screenId === 'screen-catalog' && cart.length > 0) bar.classList.add('show');
     else bar.classList.remove('show');
+    if (screenId === 'screen-payment') applyPickupDateConstraint();
     window.scrollTo(0, 0);
   }
 
   window.onload = async function() {
     try {
       const res = await fetchInitialData();
-      setupPO(res.po);
+      poInfo = res.po || null;
+      setupPO(poInfo);
+      applyPickupDateConstraint();
       menuData = res.menu || [];
       renderCatalog();
     } catch (err) {
       document.getElementById('po-dates-text').textContent = 'Gagal memuat jadwal PO.';
-      document.getElementById('catalog-grid').innerHTML = `<div style="grid-column:span 2; text-align:center; color:#b53f20;">${err.message}</div>`;
+      document.getElementById('catalog-grid').innerHTML = `<div style="grid-column:span 2; text-align:center; color:#b53f20;">${escapeHtml(err.message)}</div>`;
     }
   };
 
@@ -740,12 +917,12 @@
 
     grid.innerHTML = menuData.map(item => {
       const descList = PRODUCT_DESC[item.nama.toUpperCase()] || ['Cakwe homemade enak dan lembut'];
-      const descHtml = descList.map(d => `<li>${d}</li>`).join('');
+      const descHtml = descList.map(d => `<li>${escapeHtml(d)}</li>`).join('');
       return `
         <div class="product-card">
-          <div class="product-img">Foto<br>${item.nama}</div>
+          <div class="product-img">Foto<br>${escapeHtml(item.nama)}</div>
           <div class="product-info">
-            <div class="product-name">${item.nama}</div>
+            <div class="product-name">${escapeHtml(item.nama)}</div>
             <ul class="product-desc">${descHtml}</ul>
             <div class="product-price">${formatRp(item.harga)}</div>
             <div class="product-stock">Stok: ${item.stok}</div>
@@ -829,7 +1006,7 @@
       return `
         <div class="item-row">
           <div>
-            <div style="font-weight:600;">${item.nama}</div>
+            <div style="font-weight:600;">${escapeHtml(item.nama)}</div>
             <div style="font-size:11px; color:var(--muted);">${formatRp(item.harga)} / pcs</div>
           </div>
           <div class="qty-control">
@@ -856,12 +1033,12 @@
     const alamat = document.getElementById('input-alamat').value.trim();
     if (!nama || !hp || !alamat) return showToast('Lengkapi nama, no HP, dan alamat');
 
-    document.getElementById('review-customer-info').innerHTML = `<b>Nama:</b> ${nama}<br><b>No HP:</b> ${hp}<br><b>Alamat:</b> ${alamat}`;
+    document.getElementById('review-customer-info').innerHTML = `<b>Nama:</b> ${escapeHtml(nama)}<br><b>No HP:</b> ${escapeHtml(hp)}<br><b>Alamat:</b> ${escapeHtml(alamat)}`;
     let total = 0;
     document.getElementById('review-items-list').innerHTML = cart.map(item => {
       const sub = item.harga * item.qty;
       total += sub;
-      return `<div class="item-row"><span>${item.nama} x ${item.qty}</span><b>${formatRp(sub)}</b></div>`;
+      return `<div class="item-row"><span>${escapeHtml(item.nama)} x ${item.qty}</span><b>${formatRp(sub)}</b></div>`;
     }).join('');
     document.getElementById('review-total').textContent = formatRp(total);
     goToScreen('screen-review');
@@ -870,10 +1047,19 @@
   function handleProofUpload(input, previewId) {
     const file = input.files && input.files[0];
     const img = document.getElementById(previewId);
-    if (!file) { proofFileName = ''; img.style.display = 'none'; return; }
+    if (!file) {
+      proofFileName = '';
+      proofDataUrl = '';
+      img.style.display = 'none';
+      return;
+    }
     proofFileName = file.name;
     const reader = new FileReader();
-    reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; };
+    reader.onload = e => {
+      proofDataUrl = e.target.result;
+      img.src = proofDataUrl;
+      img.style.display = 'block';
+    };
     reader.readAsDataURL(file);
   }
 
@@ -903,11 +1089,16 @@
     selectedPayment = method;
     document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('selected'));
     proofFileName = '';
+    proofDataUrl = '';
 
     const mapCard = { DANA: 'card-pay-dana', BCA: 'card-pay-bca', COD: 'card-pay-cod', PICKUP: 'card-pay-pickup' };
     const mapRadio = { DANA: 'radio-dana', BCA: 'radio-bca', COD: 'radio-cod', PICKUP: 'radio-pickup' };
     document.getElementById(mapCard[method]).classList.add('selected');
     document.getElementById(mapRadio[method]).checked = true;
+
+    if (method === 'PICKUP') {
+      applyPickupDateConstraint();
+    }
 
     if (method === 'DANA' || method === 'BCA') {
       startPaymentTimer();
@@ -1001,6 +1192,16 @@
       pickupDate = document.getElementById('pickup-date').value;
       pickupName = document.getElementById('pickup-name').value.trim();
       if (!pickupDate || !pickupName) return showToast('Isi Tanggal Pick Up dan Nama Pengambil!');
+
+      const maxDate = getMaxPickupDate();
+      if (maxDate) {
+        const picked = new Date(pickupDate + 'T00:00:00');
+        const maxOnly = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate());
+        if (picked > maxOnly) {
+          const maxLabel = maxOnly.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+          return showToast(`Tanggal Pick Up maksimal ${maxLabel} (2 hari setelah PO berakhir)`);
+        }
+      }
       metodeLabel = 'Pick Up';
     }
 
@@ -1033,16 +1234,82 @@
       if (res && res.success) {
         if (payTimerInterval) clearInterval(payTimerInterval);
         const finalCode = res.kodePesanan || draftOrderCode || 'CEK-DI-SHEET';
+        const statusFinal = res.statusOrderan || 'WAITING_FOR_CONFIRMATION';
         document.getElementById('res-kode').textContent = finalCode;
-        const itemSummary = cart.map(i => `${i.nama} (${i.qty})`).join(', ');
+        renderOrderQRCode(finalCode);
+
+        const rowsHtml = cart.map(i => {
+          const sub = (Number(i.harga) || 0) * (Number(i.qty) || 0);
+          return `
+            <tr>
+              <td>
+                <div style="font-weight:600;">${escapeHtml(i.nama)}</div>
+                <div style="font-size:11px; color:var(--muted);">${i.qty} pcs × ${formatRp(i.harga)}</div>
+              </td>
+              <td style="font-weight:600;">${formatRp(sub)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const pickupHtml = selectedPayment === 'PICKUP'
+          ? `
+            <div class="info-label">Tanggal Pick Up</div>
+            <div class="info-val">${escapeHtml(pickupDate || '-')}</div>
+            <div class="info-label">Nama Pengambil</div>
+            <div class="info-val">${escapeHtml(pickupName || '-')}</div>
+          `
+          : '';
+
+        const proofHtml = (selectedPayment === 'DANA' || selectedPayment === 'BCA')
+          ? `
+            <div class="receipt-section">
+              <div class="receipt-section-title">Bukti Transfer</div>
+              <div class="proof-thumb-box">
+                <div style="font-size:12px; font-weight:600;">${escapeHtml(proofFileName || '-')}</div>
+                ${proofDataUrl ? `<img src="${proofDataUrl}" alt="Bukti Transfer">` : ''}
+              </div>
+            </div>
+          `
+          : '';
+
         document.getElementById('res-detail').innerHTML = `
-          <b>Nama:</b> ${nama}<br>
-          <b>No HP:</b> ${hp}<br>
-          <b>Alamat:</b> ${alamat}<br>
-          <b>Pesanan:</b> ${itemSummary}<br>
-          <b>Metode Bayar:</b> ${metodeLabel}<br>
-          <b>Status:</b> <span class="status-badge">${res.statusOrderan || 'WAITING_FOR_CONFIRMATION'}</span><br>
-          <b>Total:</b> <span style="color:var(--primary); font-weight:700;">${formatRp(total)}</span>
+          <div class="receipt-section">
+            <div class="receipt-section-title">Data Pemesan</div>
+            <div class="info-grid">
+              <div class="info-label">Nama</div>
+              <div class="info-val">${escapeHtml(nama)}</div>
+              <div class="info-label">No HP</div>
+              <div class="info-val">${escapeHtml(hp)}</div>
+              <div class="info-label">Alamat</div>
+              <div class="info-val">${escapeHtml(alamat)}</div>
+            </div>
+          </div>
+
+          <div class="receipt-section">
+            <div class="receipt-section-title">Rincian Belanja</div>
+            <table class="items-table">
+              <thead>
+                <tr><th>Menu</th><th>Subtotal</th></tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+            <div class="total-row">
+              <span>Total Pembayaran</span>
+              <span style="color:var(--primary);">${formatRp(total)}</span>
+            </div>
+          </div>
+
+          <div class="receipt-section">
+            <div class="receipt-section-title">Pembayaran &amp; Status</div>
+            <div class="info-grid">
+              <div class="info-label">Metode Bayar</div>
+              <div class="info-val">${escapeHtml(metodeLabel)}</div>
+              <div class="info-label">Status</div>
+              <div class="info-val"><span class="status-badge">${escapeHtml(statusFinal)}</span></div>
+              ${pickupHtml}
+            </div>
+            ${proofHtml}
+          </div>
         `;
         goToScreen('screen-success');
       } else {
@@ -1071,29 +1338,36 @@
       }
       lastSearchResults = res.results;
       box.innerHTML = res.results.map((o, idx) => {
-        const isWaiting = String(o.statusOrderan || '').toLowerCase() === 'WAITING_FOR_PAYMENT';
+        const isWaiting = String(o.statusOrderan || '').toLowerCase() === 'waiting_for_payment';
         const resumeBtn = isWaiting
           ? `<button class="btn btn-primary" style="margin-top:10px; padding:10px 14px;" onclick="resumePayment(${idx})">Selesaikan Pembayaran</button>`
           : '';
         return `
           <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <b style="color:var(--primary); font-size:15px;">${o.kodePesanan}</b>
-              <span class="status-badge">${o.statusOrderan}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <b style="color:var(--primary); font-size:15px;">${escapeHtml(o.kodePesanan)}</b>
+              <span class="status-badge">${escapeHtml(o.statusOrderan)}</span>
             </div>
-            <div style="font-size:12px; line-height:1.6;">
-              <b>Nama:</b> ${o.namaPemesan}<br>
-              <b>No HP:</b> ${o.nomorHp}<br>
-              <b>Pesanan:</b> ${o.jumlahOrderan}<br>
-              <b>Metode:</b> ${o.metodePembayaran}<br>
-              <b>Total:</b> <b style="color:var(--primary);">${formatRp(o.totalOrderan)}</b>
+            <div class="info-grid">
+              <div class="info-label">Nama</div>
+              <div class="info-val">${escapeHtml(o.namaPemesan)}</div>
+              <div class="info-label">No HP</div>
+              <div class="info-val">${escapeHtml(o.nomorHp)}</div>
+              <div class="info-label">Pesanan</div>
+              <div class="info-val">${escapeHtml(o.jumlahOrderan)}</div>
+              <div class="info-label">Metode</div>
+              <div class="info-val">${escapeHtml(o.metodePembayaran)}</div>
+              ${o.buktiTransfer ? `<div class="info-label">Bukti</div><div class="info-val">${escapeHtml(o.buktiTransfer)}</div>` : ''}
+              ${o.infoPickUp ? `<div class="info-label">Pick Up</div><div class="info-val">${escapeHtml(o.infoPickUp)}</div>` : ''}
+              <div class="info-label">Total</div>
+              <div class="info-val" style="color:var(--primary);">${formatRp(o.totalOrderan)}</div>
             </div>
             ${resumeBtn}
           </div>
         `;
       }).join('');
     } catch (err) {
-      box.innerHTML = `<div class="card" style="color:#b53f20;">${err.message}</div>`;
+      box.innerHTML = `<div class="card" style="color:#b53f20;">${escapeHtml(err.message)}</div>`;
     }
   }
 
@@ -1102,11 +1376,14 @@
     selectedPayment = '';
     draftOrderCode = '';
     proofFileName = '';
+    proofDataUrl = '';
     if (payTimerInterval) clearInterval(payTimerInterval);
     document.getElementById('pay-draft-info').style.display = 'none';
     document.getElementById('input-nama').value = '';
     document.getElementById('input-hp').value = '';
     document.getElementById('input-alamat').value = '';
+    document.getElementById('pickup-date').value = '';
+    document.getElementById('pickup-name').value = '';
     document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('selected'));
     document.querySelectorAll('input[name="payment"]').forEach(r => r.checked = false);
     updateCartUI();

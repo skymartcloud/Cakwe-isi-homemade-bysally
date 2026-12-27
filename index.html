@@ -559,12 +559,13 @@
   let draftOrderCode = '';
   let proofFileName = '';
   let payTimerInterval = null;
-  let paySecondsLeft = 600; // 10 menit
+  let paySecondsLeft = 600;
   let countdownInterval = null;
+  let lastSearchResults = [];
 
   // State modal pilih pcs
   let modalProduct = null;
-  let modalMode = 'cart'; // 'cart' atau 'buy'
+  let modalMode = 'cart';
   let modalQty = 1;
 
   const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
@@ -581,9 +582,24 @@
     navigator.clipboard?.writeText(txt).then(() => showToast('Nomor disalin: ' + txt));
   }
 
+  // Helper komunikasi: otomatis pakai google.script.run jika di dalam Web App Apps Script
   async function postToSheet(payload) {
+    if (window.google && google.script && google.script.run) {
+      return new Promise((resolve, reject) => {
+        const runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(err => reject(new Error(err?.message || 'Apps Script error')));
+        if (payload.action === 'init' || payload.action === 'getInitialData') return runner.getInitialData();
+        if (payload.action === 'createDraftOrder') return runner.createDraftOrder(payload.order || payload);
+        if (payload.action === 'submitOrder') return runner.submitOrder(payload.order || payload);
+        if (payload.action === 'searchOrder') return runner.searchOrder(payload.query || '');
+      });
+    }
+
     const res = await fetch(`${WEB_APP_URL}?_t=${Date.now()}`, {
       method: 'POST',
+      mode: 'cors',
+      redirect: 'follow',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(payload)
     });
@@ -599,7 +615,11 @@
       return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(rej).getInitialData());
     }
     try {
-      const r = await fetch(`${WEB_APP_URL}?action=init&_t=${Date.now()}`);
+      const r = await fetch(`${WEB_APP_URL}?action=init&_t=${Date.now()}`, {
+        method: 'GET',
+        mode: 'cors',
+        redirect: 'follow'
+      });
       const t = await r.text();
       if (/^\s*<!doctype html|<html/i.test(t)) throw new Error('Akses dibatasi.');
       return JSON.parse(t);
@@ -688,7 +708,6 @@
     }).join('');
   }
 
-  // Modal pilih pcs saat klik keranjang atau beli
   function openQtyModal(itemId, mode) {
     modalProduct = menuData.find(p => p.id === itemId);
     if (!modalProduct) return;
@@ -797,7 +816,6 @@
     goToScreen('screen-review');
   }
 
-  // Upload preview bukti transfer
   function handleProofUpload(input, previewId) {
     const file = input.files && input.files[0];
     const img = document.getElementById(previewId);
@@ -830,7 +848,7 @@
     payTimerInterval = setInterval(tick, 1000);
   }
 
-  async function selectPayment(method) {
+  async function selectPayment(method, skipDraft) {
     selectedPayment = method;
     document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('selected'));
     proofFileName = '';
@@ -842,6 +860,7 @@
 
     if (method === 'DANA' || method === 'BCA') {
       startPaymentTimer();
+      if (skipDraft) return;
       const labelMetode = method === 'DANA' ? 'DANA - 081396463597 - SALLY' : 'BCA - 6125079532 - SALLY';
       const draftPayload = {
         kodePesanan: draftOrderCode,
@@ -863,6 +882,55 @@
     } else {
       if (payTimerInterval) clearInterval(payTimerInterval);
     }
+  }
+
+  // Parse string pesanan seperti "4 pcs [CAKWE ISI MIX UDANG & AYAM (4)]" kembali ke array cart
+  function parseOrderItems(jumlahStr, totalHarga) {
+    const items = [];
+    const matchBracket = String(jumlahStr || '').match(/\[(.*)\]/);
+    if (matchBracket && matchBracket[1]) {
+      const parts = matchBracket[1].split(',');
+      parts.forEach(p => {
+        const m = p.trim().match(/^(.*)\s*\((\d+)\)$/);
+        if (m) {
+          const nama = m[1].trim();
+          const qty = Number(m[2]) || 1;
+          const menuMatch = menuData.find(x => x.nama.toUpperCase() === nama.toUpperCase());
+          items.push({
+            id: menuMatch ? menuMatch.id : 'resume_' + Math.random().toString(36).slice(2, 6),
+            nama: nama,
+            harga: menuMatch ? menuMatch.harga : 0,
+            qty: qty
+          });
+        }
+      });
+    }
+    if (items.length === 0) {
+      items.push({ id: 'resume_item', nama: String(jumlahStr || 'Pesanan'), harga: Number(totalHarga) || 0, qty: 1 });
+    }
+    return items;
+  }
+
+  // Lanjutkan pembayaran untuk pesanan berstatus waiting_for_payment
+  function resumePayment(index) {
+    const o = lastSearchResults[index];
+    if (!o) return;
+
+    draftOrderCode = o.kodePesanan;
+    document.getElementById('input-nama').value = o.namaPemesan || '';
+    document.getElementById('input-hp').value = o.nomorHp || '';
+    document.getElementById('input-alamat').value = o.alamatPemesan || '';
+    cart = parseOrderItems(o.jumlahOrderan, o.totalOrderan);
+    updateCartUI();
+
+    document.getElementById('draft-code-text').textContent = draftOrderCode;
+    document.getElementById('pay-draft-info').style.display = 'block';
+
+    goToScreen('screen-payment');
+    const isBca = /BCA/i.test(o.metodePembayaran || '');
+    const isDana = /DANA/i.test(o.metodePembayaran || '');
+    if (isBca) selectPayment('BCA', true);
+    else if (isDana) selectPayment('DANA', true);
   }
 
   async function submitFinalOrder() {
@@ -947,24 +1015,33 @@
     try {
       const res = await postToSheet({ action: 'searchOrder', query: q });
       if (!res.ok || !res.results.length) {
+        lastSearchResults = [];
         box.innerHTML = '<div class="card" style="text-align:center; color:var(--muted);">Pesanan tidak ditemukan.</div>';
         return;
       }
-      box.innerHTML = res.results.map(o => `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <b style="color:var(--primary); font-size:15px;">${o.kodePesanan}</b>
-            <span class="status-badge">${o.statusOrderan}</span>
+      lastSearchResults = res.results;
+      box.innerHTML = res.results.map((o, idx) => {
+        const isWaiting = String(o.statusOrderan || '').toLowerCase() === 'waiting_for_payment';
+        const resumeBtn = isWaiting
+          ? `<button class="btn btn-primary" style="margin-top:10px; padding:10px 14px;" onclick="resumePayment(${idx})">Selesaikan Pembayaran</button>`
+          : '';
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <b style="color:var(--primary); font-size:15px;">${o.kodePesanan}</b>
+              <span class="status-badge">${o.statusOrderan}</span>
+            </div>
+            <div style="font-size:12px; line-height:1.6;">
+              <b>Nama:</b> ${o.namaPemesan}<br>
+              <b>No HP:</b> ${o.nomorHp}<br>
+              <b>Pesanan:</b> ${o.jumlahOrderan}<br>
+              <b>Metode:</b> ${o.metodePembayaran}<br>
+              <b>Total:</b> <b style="color:var(--primary);">${formatRp(o.totalOrderan)}</b>
+            </div>
+            ${resumeBtn}
           </div>
-          <div style="font-size:12px; line-height:1.6;">
-            <b>Nama:</b> ${o.namaPemesan}<br>
-            <b>No HP:</b> ${o.nomorHp}<br>
-            <b>Pesanan:</b> ${o.jumlahOrderan}<br>
-            <b>Metode:</b> ${o.metodePembayaran}<br>
-            <b>Total:</b> <b style="color:var(--primary);">${formatRp(o.totalOrderan)}</b>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     } catch (err) {
       box.innerHTML = `<div class="card" style="color:#b53f20;">${err.message}</div>`;
     }

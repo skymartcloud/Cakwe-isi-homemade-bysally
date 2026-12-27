@@ -10,6 +10,7 @@
     :root {
       --primary: #d9532f;
       --primary-dark: #b53f20;
+      --primary-soft: #fff1e6;
       --bg: #fff9f2;
       --card: #ffffff;
       --text: #2d241e;
@@ -17,8 +18,19 @@
       --border: #eedfd0;
     }
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(217, 83, 47, 0.11) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(245, 166, 108, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 50% 95%, rgba(217, 83, 47, 0.08) 0%, transparent 48%),
+        radial-gradient(rgba(181, 63, 32, 0.09) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+      color: var(--text);
+      min-height: 100vh;
+    }
 
     /* Container responsif: HP penuh, PC melebar rapi */
     .app-container {
@@ -26,19 +38,19 @@
       max-width: 1080px;
       margin: 0 auto;
       min-height: 100vh;
-      background: var(--bg);
       display: flex;
       flex-direction: column;
     }
 
     /* Header */
     .app-header {
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
       padding: 14px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(238, 223, 208, 0.85);
       position: sticky;
       top: 0;
       z-index: 20;
@@ -49,7 +61,7 @@
     .btn-header {
       background: #fff6ec;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 7px 12px;
       cursor: pointer;
       display: flex;
@@ -58,48 +70,96 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--text);
+      transition: 0.2s;
     }
-    .btn-header.cart-btn { color: var(--primary); background: #fff1e6; }
+    .btn-header:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .btn-header.cart-btn { color: var(--primary); background: var(--primary-soft); }
     .cart-badge {
       background: var(--primary); color: #fff; font-size: 11px;
       min-width: 19px; height: 19px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
     }
 
-    .screen { display: none; padding: 20px 16px; flex: 1; flex-direction: column; }
+    .screen { display: none; padding: 22px 16px; flex: 1; flex-direction: column; }
     .screen.active { display: flex; }
 
     /* --- 1. WELCOME SCREEN --- */
     #screen-welcome {
       justify-content: center;
       align-items: center;
-      gap: 24px;
+      gap: 20px;
       padding: 36px 20px;
-      background: linear-gradient(160deg, #ffefe0 0%, #fffaf5 100%);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(217, 83, 47, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(242, 153, 74, 0.22) 0%, transparent 48%),
+        linear-gradient(155deg, #ffe9d6 0%, #fff7ef 52%, #ffefe2 100%);
       text-align: center;
       min-height: 100vh;
     }
     .welcome-box {
       width: 100%;
       max-width: 520px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 24px 20px;
-      box-shadow: 0 8px 24px rgba(217, 83, 47, 0.08);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(238, 223, 208, 0.95);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 14px 36px rgba(181, 63, 32, 0.1);
+      position: relative;
+      overflow: hidden;
     }
-    .welcome-box.top h1 { font-size: 24px; line-height: 1.35; color: var(--primary); margin-bottom: 8px; }
-    .welcome-box.top p { font-size: 14px; font-weight: 500; color: var(--muted); }
-    .welcome-box.bottom h3 { font-size: 15px; color: var(--text); margin-bottom: 10px; }
+    .welcome-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), #f2994a);
+    }
+    .welcome-pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #f5cbb2;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    .welcome-box.top h1 { font-size: 25px; line-height: 1.3; color: var(--primary); margin-bottom: 8px; }
+    .welcome-box.top p { font-size: 13.5px; font-weight: 500; color: var(--muted); }
+    .welcome-box.bottom h3 { font-size: 15px; color: var(--text); margin-bottom: 12px; }
     .po-dates {
-      font-size: 13px; color: var(--muted); background: #fff6ec;
-      padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; line-height: 1.6;
+      font-size: 13px;
+      color: var(--text);
+      background: linear-gradient(180deg, #fff9f3 0%, #fff2e6 100%);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      line-height: 1.7;
+      text-align: left;
     }
+    .po-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 3px 0;
+    }
+    .po-row span { color: var(--muted); font-size: 12.5px; }
+    .po-row b { font-size: 12.5px; text-align: right; }
     .countdown-box {
-      background: var(--primary); color: #fff; padding: 12px 14px;
-      border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 16px;
+      background: linear-gradient(135deg, var(--primary) 0%, #c84322 100%);
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 15px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(217, 83, 47, 0.25);
     }
-    .countdown-timer { font-size: 17px; font-weight: 700; margin-top: 4px; }
+    .countdown-timer { font-size: 17.5px; font-weight: 700; margin-top: 4px; letter-spacing: 0.3px; }
 
     /* Buttons */
     .btn {
@@ -107,13 +167,27 @@
       font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
-    .btn-secondary { background: #eee4db; color: var(--text); }
-    .btn-copy {
-      background: #fff; border: 1px solid var(--primary); color: var(--primary);
-      padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(217, 83, 47, 0.22);
     }
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.03); }
+    .btn-secondary { background: #efe4da; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #e6d7c9; }
+    .btn-copy-num {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .btn-copy-num:hover { background: var(--primary); color: #fff; }
 
     /* --- 2. KATALOG MENU --- */
     .section-top {
@@ -133,9 +207,9 @@
     }
 
     .product-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+      background: rgba(255, 255, 255, 0.94); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: 0 6px 18px rgba(45, 36, 30, 0.05);
     }
     .product-img {
       width: 100%; aspect-ratio: 1 / 1; background: #f5ebe0;
@@ -153,18 +227,19 @@
     .product-stock { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
     .product-actions { display: flex; gap: 6px; }
     .btn-icon-cart {
-      width: 40px; height: 38px; border-radius: 8px; border: 1.5px solid var(--primary);
+      width: 40px; height: 38px; border-radius: 9px; border: 1.5px solid var(--primary);
       background: #fff5ef; color: var(--primary); font-size: 16px; cursor: pointer;
     }
     .btn-buy-now {
-      flex: 1; height: 38px; border-radius: 8px; border: none;
+      flex: 1; height: 38px; border-radius: 9px; border: none;
       background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
     }
 
     /* Floating Cart Bar */
     .floating-cart-bar {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 1080px; background: var(--card);
+      width: 100%; max-width: 1080px; background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
       border-top: 1px solid var(--border); padding: 12px 20px;
       display: none; align-items: center; justify-content: space-between;
       z-index: 25; box-shadow: 0 -4px 16px rgba(0,0,0,0.08);
@@ -175,17 +250,22 @@
     .narrow-wrap { width: 100%; max-width: 580px; margin: 0 auto; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(45, 36, 30, 0.05);
     }
-    .card h3 { font-size: 16px; margin-bottom: 12px; color: var(--primary); }
+    .card h3 { font-size: 17px; margin-bottom: 12px; color: var(--primary); }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
     .form-control {
       width: 100%; padding: 10px 12px; border: 1px solid var(--border);
-      border-radius: 10px; font-size: 13px; outline: none; background: #fff;
+      border-radius: 11px; font-size: 13px; outline: none; background: #fff;
     }
-    .form-control:focus { border-color: var(--primary); }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(217, 83, 47, 0.12); }
     .hint-text { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .item-row {
@@ -199,42 +279,156 @@
       border: 1px solid var(--border); background: #fff6ec; font-weight: 700; cursor: pointer;
     }
 
-    /* Payment Options */
+    /* --- PAYMENT MODERN --- */
+    .draft-banner {
+      display: none;
+      font-size: 12px;
+      background: linear-gradient(90deg, #fff4ea 0%, #fff9f3 100%);
+      border: 1px solid #f2cfb7;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      color: var(--muted);
+    }
     .pay-card {
-      border: 1.5px solid var(--border); border-radius: 12px;
-      margin-bottom: 10px; overflow: hidden; background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: #fff;
+      transition: all 0.2s ease;
+      box-shadow: 0 3px 10px rgba(45, 36, 30, 0.03);
     }
-    .pay-card.selected { border-color: var(--primary); background: #fffaf5; }
+    .pay-card:hover { border-color: #e4b698; }
+    .pay-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 10px 24px rgba(217, 83, 47, 0.13);
+    }
     .pay-header {
-      display: flex; align-items: center; gap: 10px; padding: 12px 14px;
-      cursor: pointer; font-size: 14px; font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-size: 14.5px;
+      font-weight: 700;
+      background: #fff;
     }
-    .pay-header input { accent-color: var(--primary); transform: scale(1.1); }
+    .pay-header-left { display: flex; align-items: center; gap: 12px; }
+    .pay-header input { accent-color: var(--primary); transform: scale(1.18); cursor: pointer; }
+    .pay-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #f6ede4;
+      color: var(--muted);
+    }
+    .pay-card.selected .pay-tag { background: var(--primary-soft); color: var(--primary); }
+
     .pay-detail {
-      display: none; padding: 12px 14px; border-top: 1px dashed var(--border);
-      font-size: 13px; line-height: 1.6; background: #fff5ef;
+      display: none;
+      padding: 16px;
+      border-top: 1px solid #f2e4d7;
+      font-size: 13px;
+      line-height: 1.6;
+      background: linear-gradient(180deg, #fff8f2 0%, #fff4ea 100%);
     }
-    .pay-card.selected .pay-detail { display: block; }
-    .pay-timer-box {
-      background: #d9532f; color: #fff; padding: 8px 12px; border-radius: 8px;
-      font-size: 12px; font-weight: 600; margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
+    .pay-card.selected .pay-detail { display: block; animation: fadeSlide 0.2s ease; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .acc-line {
-      display: flex; justify-content: space-between; align-items: center;
-      background: #fff; border: 1px solid var(--border); padding: 8px 10px;
-      border-radius: 8px; margin-bottom: 10px; font-weight: 700; font-size: 13px;
+
+    .pay-intro-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      letter-spacing: 0.2px;
     }
+    .pay-warning-box {
+      background: #fff;
+      border: 1px solid #f3c8b2;
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pay-warning-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .timer-pill {
+      background: var(--primary);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .pay-warning-text {
+      font-size: 11.8px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .account-stack-card {
+      background: #fff;
+      border: 1.5px solid #ead5c5;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(45, 36, 30, 0.04);
+    }
+    .account-provider {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .account-number-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 2px 0 4px;
+    }
+    .account-number {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.8px;
+      user-select: all;
+    }
+    .account-holder {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
     .proof-preview {
-      max-width: 100%; max-height: 180px; border-radius: 8px;
+      max-width: 100%; max-height: 180px; border-radius: 10px;
       margin-top: 8px; border: 1px solid var(--border); display: none;
     }
 
     /* Receipt Modern */
     .receipt-box {
-      background: var(--card);
+      background: rgba(255, 255, 255, 0.96);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 24px 20px;
       max-width: 480px;
       width: 100%;
@@ -258,91 +452,35 @@
       border-radius: 12px; margin: 10px 0 4px; letter-spacing: 1.5px;
       border: 1px solid #f7cfb8;
     }
-    .qr-wrap {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
+    .qr-wrap { margin-top: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .qr-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; display: inline-flex; align-items: center; justify-content: center;
     }
     .qr-caption { font-size: 11px; color: var(--muted); }
 
-    .receipt-section {
-      padding: 14px 0;
-      border-bottom: 1px dashed var(--border);
-      text-align: left;
-    }
+    .receipt-section { padding: 14px 0; border-bottom: 1px dashed var(--border); text-align: left; }
     .receipt-section:last-of-type { border-bottom: none; }
     .receipt-section-title {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 8px;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); font-weight: 700; margin-bottom: 8px;
     }
-    .info-grid {
-      display: grid;
-      grid-template-columns: 118px 1fr;
-      gap: 6px 10px;
-      font-size: 13px;
-      text-align: left;
-    }
+    .info-grid { display: grid; grid-template-columns: 118px 1fr; gap: 6px 10px; font-size: 13px; text-align: left; }
     .info-label { color: var(--muted); font-weight: 500; }
     .info-val { color: var(--text); font-weight: 600; word-break: break-word; }
 
-    .items-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
-    }
-    .items-table th {
-      text-align: left;
-      color: var(--muted);
-      font-weight: 600;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
-    }
+    .items-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .items-table th { text-align: left; color: var(--muted); font-weight: 600; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
     .items-table th:last-child, .items-table td:last-child { text-align: right; }
-    .items-table td {
-      padding: 7px 0;
-      border-bottom: 1px dashed #f2e6da;
-      vertical-align: top;
-    }
+    .items-table td { padding: 7px 0; border-bottom: 1px dashed #f2e6da; vertical-align: top; }
     .items-table tr:last-child td { border-bottom: none; }
     .total-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1.5px solid var(--border);
-      font-size: 15px;
-      font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 10px; padding-top: 10px; border-top: 1.5px solid var(--border);
+      font-size: 15px; font-weight: 700;
     }
-    .proof-thumb-box {
-      margin-top: 8px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      background: #fffaf5;
-    }
-    .proof-thumb-box img {
-      max-width: 100%;
-      max-height: 170px;
-      border-radius: 8px;
-      display: block;
-      margin-top: 6px;
-    }
+    .proof-thumb-box { margin-top: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: #fffaf5; }
+    .proof-thumb-box img { max-width: 100%; max-height: 170px; border-radius: 8px; display: block; margin-top: 6px; }
 
     /* Modal Pilih PCS */
     .modal-backdrop {
@@ -357,10 +495,7 @@
       text-align: center;
     }
     .modal-box h4 { font-size: 16px; color: var(--primary); margin-bottom: 6px; }
-    .modal-qty-row {
-      display: flex; align-items: center; justify-content: center; gap: 16px;
-      margin: 16px 0;
-    }
+    .modal-qty-row { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 16px 0; }
     .modal-qty-val { font-size: 22px; font-weight: 700; min-width: 40px; }
 
     /* Search Result */
@@ -415,6 +550,7 @@
   <!-- 1. WELCOME SCREEN -->
   <section id="screen-welcome" class="screen active">
     <div class="welcome-box top">
+      <div class="welcome-pill">HOMEMADE PRE-ORDER</div>
       <h1>Cakwe isi Homemade by Sally</h1>
       <p>Ready Stock is Limited, Pre-order Is a Must</p>
     </div>
@@ -501,25 +637,41 @@
       <div class="card">
         <h3>Pilih Metode Pembayaran</h3>
 
-        <div id="pay-draft-info" style="display:none; font-size:12px; background:#fff6ec; padding:8px 12px; border-radius:8px; margin-bottom:10px; color:var(--muted);">
+        <div class="draft-banner" id="pay-draft-info">
           Kode pesanan sementara: <b id="draft-code-text" style="color:var(--primary);"></b> (Status: <b>waiting_for_payment</b>)
         </div>
 
         <!-- DANA -->
         <div class="pay-card" id="card-pay-dana">
           <div class="pay-header" onclick="selectPayment('DANA')">
-            <input type="radio" name="payment" id="radio-dana" value="DANA">
-            <span>DANA</span>
+            <div class="pay-header-left">
+              <input type="radio" name="payment" id="radio-dana" value="DANA">
+              <span>DANA</span>
+            </div>
+            <span class="pay-tag">E-Wallet</span>
           </div>
           <div class="pay-detail">
-            <div class="pay-timer-box">
-              <span>Batas waktu pembayaran</span>
-              <span id="timer-dana">10:00</span>
+            <div class="pay-intro-label">Silahkan Melakukan Pembayaran Ke :</div>
+
+            <div class="pay-warning-box">
+              <div class="pay-warning-top">
+                <span>Batas waktu pembayaran</span>
+                <span class="timer-pill" id="timer-dana">10:00</span>
+              </div>
+              <div class="pay-warning-text">
+                Batas waktu pembayaran adalah 10 menit, jika sistem mengecek tidak ada pembayaran dalam waktu 10 menit, maka pesanan otomatis kami batalkan
+              </div>
             </div>
-            <div class="acc-line">
-              <span>DANA - 081396463597 - SALLY</span>
-              <button type="button" class="btn-copy" onclick="copyText('081396463597')">Salin</button>
+
+            <div class="account-stack-card">
+              <div class="account-provider">DANA</div>
+              <div class="account-number-row">
+                <span class="account-number">081396463597</span>
+                <button type="button" class="btn-copy-num" onclick="copyNumberOnly('081396463597')">Salin</button>
+              </div>
+              <div class="account-holder">SALLY</div>
             </div>
+
             <div class="form-group" style="margin-bottom:0;">
               <label>Lampirkan Bukti Transfer (Wajib)</label>
               <input type="file" id="proof-dana" class="form-control" accept="image/*" onchange="handleProofUpload(this, 'preview-dana')">
@@ -531,18 +683,34 @@
         <!-- BCA -->
         <div class="pay-card" id="card-pay-bca">
           <div class="pay-header" onclick="selectPayment('BCA')">
-            <input type="radio" name="payment" id="radio-bca" value="BCA">
-            <span>BCA</span>
+            <div class="pay-header-left">
+              <input type="radio" name="payment" id="radio-bca" value="BCA">
+              <span>BCA</span>
+            </div>
+            <span class="pay-tag">Transfer Bank</span>
           </div>
           <div class="pay-detail">
-            <div class="pay-timer-box">
-              <span>Batas waktu pembayaran</span>
-              <span id="timer-bca">10:00</span>
+            <div class="pay-intro-label">Silahkan Melakukan Pembayaran Ke :</div>
+
+            <div class="pay-warning-box">
+              <div class="pay-warning-top">
+                <span>Batas waktu pembayaran</span>
+                <span class="timer-pill" id="timer-bca">10:00</span>
+              </div>
+              <div class="pay-warning-text">
+                Batas waktu pembayaran adalah 10 menit, jika sistem mengecek tidak ada pembayaran dalam waktu 10 menit, maka pesanan otomatis kami batalkan
+              </div>
             </div>
-            <div class="acc-line">
-              <span>BCA - 6125079532 - SALLY</span>
-              <button type="button" class="btn-copy" onclick="copyText('6125079532')">Salin</button>
+
+            <div class="account-stack-card">
+              <div class="account-provider">BCA</div>
+              <div class="account-number-row">
+                <span class="account-number">6125079532</span>
+                <button type="button" class="btn-copy-num" onclick="copyNumberOnly('6125079532')">Salin</button>
+              </div>
+              <div class="account-holder">SALLY</div>
             </div>
+
             <div class="form-group" style="margin-bottom:0;">
               <label>Lampirkan Bukti Transfer (Wajib)</label>
               <input type="file" id="proof-bca" class="form-control" accept="image/*" onchange="handleProofUpload(this, 'preview-bca')">
@@ -554,8 +722,11 @@
         <!-- CASH ON DELIVERY -->
         <div class="pay-card" id="card-pay-cod">
           <div class="pay-header" onclick="selectPayment('COD')">
-            <input type="radio" name="payment" id="radio-cod" value="COD">
-            <span>Cash on Delivery</span>
+            <div class="pay-header-left">
+              <input type="radio" name="payment" id="radio-cod" value="COD">
+              <span>Cash on Delivery</span>
+            </div>
+            <span class="pay-tag">Bayar di Tempat</span>
           </div>
           <div class="pay-detail">
             <p>Pembayaran akan ditagih pada saat pengantaran barang.</p>
@@ -565,8 +736,11 @@
         <!-- PICK UP -->
         <div class="pay-card" id="card-pay-pickup">
           <div class="pay-header" onclick="selectPayment('PICKUP')">
-            <input type="radio" name="payment" id="radio-pickup" value="PICKUP">
-            <span>Pick Up</span>
+            <div class="pay-header-left">
+              <input type="radio" name="payment" id="radio-pickup" value="PICKUP">
+              <span>Pick Up</span>
+            </div>
+            <span class="pay-tag">Ambil Sendiri</span>
           </div>
           <div class="pay-detail">
             <p style="margin-bottom:10px;">Pembayaran akan dilakukan saat pengambilan barang di tempat.</p>
@@ -696,8 +870,19 @@
     window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
   }
 
-  function copyText(txt) {
-    navigator.clipboard?.writeText(txt).then(() => showToast('Nomor disalin: ' + txt));
+  function copyNumberOnly(numOnly) {
+    const cleanNum = String(numOnly || '').replace(/[^0-9]/g, '');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cleanNum).then(() => showToast('Nomor disalin: ' + cleanNum));
+    } else {
+      const tmp = document.createElement('textarea');
+      tmp.value = cleanNum;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      tmp.remove();
+      showToast('Nomor disalin: ' + cleanNum);
+    }
   }
 
   function toInputDateLocal(dateObj) {
@@ -825,12 +1010,8 @@
       });
 
       const text = await res.text();
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
-      }
-      if (/^\s*<!doctype html|<html/i.test(text)) {
-        throw new Error('Respon HTML (cek akses Anyone / deployment).');
-      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 120)}`);
+      if (/^\s*<!doctype html|<html/i.test(text)) throw new Error('Respon HTML (cek akses Anyone / deployment).');
       try {
         return JSON.parse(text);
       } catch (e) {
@@ -900,10 +1081,14 @@
     const start = new Date(po.mulai);
     const end = new Date(po.akhir);
     const opts = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
-    const pickUpHtml = po.pickUp
-      ? `<br>Pick Up / Delivery mulai: <b>${new Date(po.pickUp).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</b>`
+    const pickUpRow = po.pickUp
+      ? `<div class="po-row"><span>Pick Up / Delivery</span><b>${new Date(po.pickUp).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}</b></div>`
       : '';
-    datesEl.innerHTML = `Mulai: <b>${start.toLocaleDateString('id-ID', opts)}</b><br>Berakhir: <b>${end.toLocaleDateString('id-ID', opts)}</b>${pickUpHtml}`;
+    datesEl.innerHTML = `
+      <div class="po-row"><span>Mulai PO</span><b>${start.toLocaleDateString('id-ID', opts)}</b></div>
+      <div class="po-row"><span>Berakhir PO</span><b>${end.toLocaleDateString('id-ID', opts)}</b></div>
+      ${pickUpRow}
+    `;
 
     if (countdownInterval) clearInterval(countdownInterval);
     function updateTimer() {

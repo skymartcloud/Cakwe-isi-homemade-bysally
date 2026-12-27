@@ -16,6 +16,9 @@
       --text: #2d241e;
       --muted: #6b5d53;
       --border: #eedfd0;
+      --img-bg: url('./backcakue.png');
+      --img-product: './cakue.png';
+      --img-front: './frontcakue.jpeg';
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
@@ -23,11 +26,11 @@
     body {
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(217, 83, 47, 0.11) 0%, transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(245, 166, 108, 0.16) 0%, transparent 44%),
-        radial-gradient(circle at 50% 95%, rgba(217, 83, 47, 0.08) 0%, transparent 48%),
-        radial-gradient(rgba(181, 63, 32, 0.09) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px;
+        linear-gradient(rgba(255, 249, 242, 0.82), rgba(255, 249, 242, 0.86)),
+        var(--img-bg);
+      background-size: cover, cover;
+      background-position: center, center;
+      background-attachment: fixed, fixed;
       color: var(--text);
       min-height: 100vh;
     }
@@ -44,7 +47,7 @@
 
     /* Header */
     .app-header {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(12px);
       padding: 14px 20px;
       display: flex;
@@ -90,21 +93,22 @@
       gap: 20px;
       padding: 36px 20px;
       background:
-        radial-gradient(circle at 20% 15%, rgba(217, 83, 47, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 82% 80%, rgba(242, 153, 74, 0.22) 0%, transparent 48%),
-        linear-gradient(155deg, #ffe9d6 0%, #fff7ef 52%, #ffefe2 100%);
+        linear-gradient(155deg, rgba(45, 36, 30, 0.35) 0%, rgba(217, 83, 47, 0.25) 55%, rgba(45, 36, 30, 0.42) 100%),
+        var(--img-bg);
+      background-size: cover, cover;
+      background-position: center, center;
       text-align: center;
       min-height: 100vh;
     }
     .welcome-box {
       width: 100%;
       max-width: 520px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.93);
       backdrop-filter: blur(14px);
       border: 1.5px solid rgba(238, 223, 208, 0.95);
       border-radius: 22px;
-      padding: 26px 22px;
-      box-shadow: 0 14px 36px rgba(181, 63, 32, 0.1);
+      padding: 24px 22px;
+      box-shadow: 0 16px 38px rgba(45, 36, 30, 0.22);
       position: relative;
       overflow: hidden;
     }
@@ -115,6 +119,15 @@
       height: 4px;
       background: linear-gradient(90deg, var(--primary), #f2994a);
     }
+    .front-banner-img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 15px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      display: block;
+    }
     .welcome-pill {
       display: inline-block;
       background: var(--primary-soft);
@@ -124,10 +137,10 @@
       font-weight: 700;
       padding: 4px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       letter-spacing: 0.4px;
     }
-    .welcome-box.top h1 { font-size: 25px; line-height: 1.3; color: var(--primary); margin-bottom: 8px; }
+    .welcome-box.top h1 { font-size: 24px; line-height: 1.3; color: var(--primary); margin-bottom: 6px; }
     .welcome-box.top p { font-size: 13.5px; font-weight: 500; color: var(--muted); }
     .welcome-box.bottom h3 { font-size: 15px; color: var(--text); margin-bottom: 12px; }
     .po-dates {
@@ -207,14 +220,16 @@
     }
 
     .product-card {
-      background: rgba(255, 255, 255, 0.94); border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border);
       border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
-      box-shadow: 0 6px 18px rgba(45, 36, 30, 0.05);
+      box-shadow: 0 6px 18px rgba(45, 36, 30, 0.08);
     }
-    .product-img {
+    .product-img-wrap {
       width: 100%; aspect-ratio: 1 / 1; background: #f5ebe0;
-      display: flex; align-items: center; justify-content: center;
-      color: #a69282; font-size: 12px; text-align: center; padding: 10px; object-fit: cover;
+      position: relative; overflow: hidden;
+    }
+    .product-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
     }
     .product-info { padding: 12px; display: flex; flex-direction: column; flex: 1; }
     .product-name { font-size: 14px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
@@ -238,7 +253,7 @@
     /* Floating Cart Bar */
     .floating-cart-bar {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-      width: 100%; max-width: 1080px; background: rgba(255, 255, 255, 0.95);
+      width: 100%; max-width: 1080px; background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border); padding: 12px 20px;
       display: none; align-items: center; justify-content: space-between;
@@ -250,13 +265,13 @@
     .narrow-wrap { width: 100%; max-width: 580px; margin: 0 auto; }
 
     .card {
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
       margin-bottom: 14px;
-      box-shadow: 0 8px 24px rgba(45, 36, 30, 0.05);
+      box-shadow: 0 8px 24px rgba(45, 36, 30, 0.07);
     }
     .card h3 { font-size: 17px; margin-bottom: 12px; color: var(--primary); }
     .form-group { margin-bottom: 12px; }
@@ -426,25 +441,28 @@
 
     /* Receipt Modern */
     .receipt-box {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 24px 20px;
+      padding: 22px 20px;
       max-width: 480px;
       width: 100%;
       margin: 0 auto;
-      box-shadow: 0 14px 36px rgba(45, 36, 30, 0.08);
+      box-shadow: 0 14px 36px rgba(45, 36, 30, 0.12);
     }
     .receipt-top {
       text-align: center;
       padding-bottom: 16px;
       border-bottom: 1.5px dashed var(--border);
     }
-    .receipt-badge-icon {
-      width: 52px; height: 52px; border-radius: 16px;
-      background: #e9f8ef; color: #198754;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 26px; font-weight: 700; margin-bottom: 10px;
+    .receipt-front-img {
+      width: 100%;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      display: block;
     }
     .order-code {
       display: inline-block; background: #fff1e6; color: var(--primary);
@@ -503,6 +521,7 @@
       display: inline-block; padding: 3px 10px; border-radius: 20px;
       font-size: 11px; font-weight: 600; background: #fff1e6; color: var(--primary);
     }
+    .status-badge.cancelled { background: #fde8e8; color: #b91c1c; }
 
     .toast {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
@@ -550,6 +569,7 @@
   <!-- 1. WELCOME SCREEN -->
   <section id="screen-welcome" class="screen active">
     <div class="welcome-box top">
+      <img src="./frontcakue.jpeg" alt="Cakwe isi Homemade by Sally" class="front-banner-img">
       <div class="welcome-pill">HOMEMADE PRE-ORDER</div>
       <h1>Cakwe isi Homemade by Sally</h1>
       <p>Ready Stock is Limited, Pre-order Is a Must</p>
@@ -768,7 +788,7 @@
   <section id="screen-success" class="screen" style="justify-content:center;">
     <div class="receipt-box">
       <div class="receipt-top">
-        <div class="receipt-badge-icon">✓</div>
+        <img src="./frontcakue.jpeg" alt="Cakwe isi Homemade by Sally" class="receipt-front-img">
         <h3 style="font-size:19px;">Pesanan Berhasil!</h3>
         <p style="font-size:12px; color:var(--muted); margin-top:2px;">Simpan / screenshot kode atau QR code ini:</p>
         <div class="order-code" id="res-kode">CKS1618</div>
@@ -810,6 +830,7 @@
 
 <script>
   const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzwm0mDrEjOsNn5MTULpXw4dNiYCFw40bwErIIpOA32990drazoz4WVDTuj2b1RkqD_kQ/exec';
+  const PAYMENT_TIMEOUT_SECONDS = 600;
 
   const PRODUCT_DESC = {
     'CAKWE ISI UDANG': [
@@ -840,10 +861,11 @@
   let cart = [];
   let selectedPayment = '';
   let draftOrderCode = '';
+  let draftStartedAt = 0;
   let proofFileName = '';
   let proofDataUrl = '';
   let payTimerInterval = null;
-  let paySecondsLeft = 600;
+  let paySecondsLeft = PAYMENT_TIMEOUT_SECONDS;
   let countdownInterval = null;
   let lastSearchResults = [];
 
@@ -867,7 +889,7 @@
     t.textContent = msg;
     t.style.display = 'block';
     clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+    window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
   }
 
   function copyNumberOnly(numOnly) {
@@ -980,8 +1002,10 @@
           ok: true,
           success: true,
           fallbackForm: true,
-          kodePesanan: (payload.order && payload.order.kodePesanan) || draftOrderCode || '',
-          statusOrderan: payload.action === 'createDraftOrder' ? 'WAITING_FOR_PAYMENT' : 'WAITING_FOR_CONFIRMATION'
+          kodePesanan: payload.kodePesanan || (payload.order && payload.order.kodePesanan) || draftOrderCode || '',
+          statusOrderan: payload.action === 'cancelExpiredOrder'
+            ? 'CANCELLED'
+            : (payload.action === 'createDraftOrder' ? 'WAITING_FOR_PAYMENT' : 'WAITING_FOR_CONFIRMATION')
         });
       }, 1800);
     });
@@ -996,6 +1020,7 @@
         if (payload.action === 'init' || payload.action === 'getInitialData') return runner.getInitialData();
         if (payload.action === 'createDraftOrder') return runner.createDraftOrder(payload.order || payload);
         if (payload.action === 'submitOrder') return runner.submitOrder(payload.order || payload);
+        if (payload.action === 'cancelExpiredOrder') return runner.cancelExpiredOrder(payload.kodePesanan || '');
         if (payload.action === 'searchOrder') return runner.searchOrder(payload.query || '');
       });
     }
@@ -1018,7 +1043,11 @@
         throw new Error('Bukan JSON: ' + text.slice(0, 120));
       }
     } catch (err) {
-      if (payload.action === 'submitOrder' || payload.action === 'createDraftOrder') {
+      if (
+        payload.action === 'submitOrder' ||
+        payload.action === 'createDraftOrder' ||
+        payload.action === 'cancelExpiredOrder'
+      ) {
         return sendViaHiddenForm(payload);
       }
       throw err;
@@ -1117,7 +1146,9 @@
       const descHtml = descList.map(d => `<li>${escapeHtml(d)}</li>`).join('');
       return `
         <div class="product-card">
-          <div class="product-img">Foto<br>${escapeHtml(item.nama)}</div>
+          <div class="product-img-wrap">
+            <img src="./cakue.png" alt="${escapeHtml(item.nama)}" onerror="this.style.display='none';this.parentNode.innerHTML='<div style=\\'padding:12px;text-align:center;color:#a69282;font-size:12px;\\'>${escapeHtml(item.nama)}</div>';">
+          </div>
           <div class="product-info">
             <div class="product-name">${escapeHtml(item.nama)}</div>
             <ul class="product-desc">${descHtml}</ul>
@@ -1260,26 +1291,47 @@
     reader.readAsDataURL(file);
   }
 
-  function startPaymentTimer() {
+  async function triggerAutoCancelIfExpired() {
+    if (!draftOrderCode) return;
+    try {
+      const res = await postToSheet({ action: 'cancelExpiredOrder', kodePesanan: draftOrderCode });
+      if (res && res.success) {
+        document.getElementById('btn-submit-order').disabled = true;
+        showToast(`Pesanan ${draftOrderCode} dibatalkan otomatis (CANCELLED) karena melewati batas 10 menit.`);
+      }
+    } catch (e) {}
+  }
+
+  function startPaymentTimer(initialSeconds) {
     if (payTimerInterval) clearInterval(payTimerInterval);
-    paySecondsLeft = 600;
-    function tick() {
-      const m = String(Math.floor(paySecondsLeft / 60)).padStart(2, '0');
-      const s = String(paySecondsLeft % 60).padStart(2, '0');
+    paySecondsLeft = typeof initialSeconds === 'number' ? Math.max(0, initialSeconds) : PAYMENT_TIMEOUT_SECONDS;
+
+    function renderTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
       const txt = `${m}:${s}`;
       const td = document.getElementById('timer-dana');
       const tb = document.getElementById('timer-bca');
       if (td) td.textContent = txt;
       if (tb) tb.textContent = txt;
+    }
+
+    renderTime(paySecondsLeft);
+    if (paySecondsLeft <= 0) {
+      triggerAutoCancelIfExpired();
+      return;
+    }
+
+    payTimerInterval = setInterval(() => {
+      paySecondsLeft--;
       if (paySecondsLeft <= 0) {
+        renderTime(0);
         clearInterval(payTimerInterval);
-        showToast('Waktu pembayaran 10 menit habis!');
+        triggerAutoCancelIfExpired();
         return;
       }
-      paySecondsLeft--;
-    }
-    tick();
-    payTimerInterval = setInterval(tick, 1000);
+      renderTime(paySecondsLeft);
+    }, 1000);
   }
 
   async function selectPayment(method, skipDraft) {
@@ -1287,6 +1339,7 @@
     document.querySelectorAll('.pay-card').forEach(c => c.classList.remove('selected'));
     proofFileName = '';
     proofDataUrl = '';
+    document.getElementById('btn-submit-order').disabled = false;
 
     const mapCard = { DANA: 'card-pay-dana', BCA: 'card-pay-bca', COD: 'card-pay-cod', PICKUP: 'card-pay-pickup' };
     const mapRadio = { DANA: 'radio-dana', BCA: 'radio-bca', COD: 'radio-cod', PICKUP: 'radio-pickup' };
@@ -1298,7 +1351,12 @@
     }
 
     if (method === 'DANA' || method === 'BCA') {
-      startPaymentTimer();
+      if (skipDraft && draftStartedAt > 0) {
+        const elapsedSec = Math.floor((Date.now() - draftStartedAt) / 1000);
+        startPaymentTimer(PAYMENT_TIMEOUT_SECONDS - elapsedSec);
+        return;
+      }
+      startPaymentTimer(PAYMENT_TIMEOUT_SECONDS);
       if (skipDraft) return;
       const labelMetode = method === 'DANA' ? 'DANA - 081396463597 - SALLY' : 'BCA - 6125079532 - SALLY';
       const draftPayload = {
@@ -1314,8 +1372,11 @@
         const res = await postToSheet({ action: 'createDraftOrder', order: draftPayload });
         if (res && res.success && res.kodePesanan) {
           draftOrderCode = res.kodePesanan;
+          draftStartedAt = Date.now();
           document.getElementById('draft-code-text').textContent = draftOrderCode;
           document.getElementById('pay-draft-info').style.display = 'block';
+        } else if (res && res.error) {
+          showToast(res.error);
         }
       } catch (e) {}
     } else {
@@ -1349,11 +1410,26 @@
     return items;
   }
 
-  function resumePayment(index) {
+  function parseSheetDate(str) {
+    const m = String(str || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2}):(\d{2})$/);
+    if (!m) return null;
+    return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5]), Number(m[6]));
+  }
+
+  async function resumePayment(index) {
     const o = lastSearchResults[index];
     if (!o) return;
 
+    const created = parseSheetDate(o.tanggal);
+    if (created && (Date.now() - created.getTime()) >= PAYMENT_TIMEOUT_SECONDS * 1000) {
+      await postToSheet({ action: 'cancelExpiredOrder', kodePesanan: o.kodePesanan });
+      showToast(`Pesanan ${o.kodePesanan} sudah melewati batas 10 menit dan diubah menjadi CANCELLED.`);
+      doSearchOrder();
+      return;
+    }
+
     draftOrderCode = o.kodePesanan;
+    draftStartedAt = created ? created.getTime() : Date.now();
     document.getElementById('input-nama').value = o.namaPemesan || '';
     document.getElementById('input-hp').value = o.nomorHp || '';
     document.getElementById('input-alamat').value = o.alamatPemesan || '';
@@ -1372,6 +1448,11 @@
 
   async function submitFinalOrder() {
     if (!selectedPayment) return showToast('Pilih metode pembayaran dulu');
+
+    if ((selectedPayment === 'DANA' || selectedPayment === 'BCA') && paySecondsLeft <= 0) {
+      await triggerAutoCancelIfExpired();
+      return;
+    }
 
     let metodeLabel = selectedPayment;
     let pickupDate = '';
@@ -1535,7 +1616,9 @@
       }
       lastSearchResults = res.results;
       box.innerHTML = res.results.map((o, idx) => {
-        const isWaiting = String(o.statusOrderan || '').toLowerCase() === 'waiting_for_payment';
+        const statusUpper = String(o.statusOrderan || '').toUpperCase();
+        const isWaiting = statusUpper === 'WAITING_FOR_PAYMENT';
+        const isCancelled = statusUpper === 'CANCELLED';
         const resumeBtn = isWaiting
           ? `<button class="btn btn-primary" style="margin-top:10px; padding:10px 14px;" onclick="resumePayment(${idx})">Selesaikan Pembayaran</button>`
           : '';
@@ -1543,7 +1626,7 @@
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
               <b style="color:var(--primary); font-size:15px;">${escapeHtml(o.kodePesanan)}</b>
-              <span class="status-badge">${escapeHtml(o.statusOrderan)}</span>
+              <span class="status-badge ${isCancelled ? 'cancelled' : ''}">${escapeHtml(o.statusOrderan)}</span>
             </div>
             <div class="info-grid">
               <div class="info-label">Nama</div>
@@ -1572,10 +1655,12 @@
     cart = [];
     selectedPayment = '';
     draftOrderCode = '';
+    draftStartedAt = 0;
     proofFileName = '';
     proofDataUrl = '';
     if (payTimerInterval) clearInterval(payTimerInterval);
     document.getElementById('pay-draft-info').style.display = 'none';
+    document.getElementById('btn-submit-order').disabled = false;
     document.getElementById('input-nama').value = '';
     document.getElementById('input-hp').value = '';
     document.getElementById('input-alamat').value = '';
